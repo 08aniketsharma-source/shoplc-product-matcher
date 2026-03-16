@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#c62828">
+    <title>ShopLC Visual Product Matcher</title>
+    <style>
+        :root{--primary:#c62828;--primary-dark:#8e0000;--bg:#f4f5f7;--card:#fff;--text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;--success:#16a34a;--accent:#2563eb;--gold:#d97706;--r:14px;--sh:0 1px 3px rgba(0,0,0,.07)}
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden}
+        .hdr{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+        .hdr h1{font-size:17px;font-weight:700}.hdr .sub{font-size:11px;opacity:.8;margin-top:1px}
+        .badge{display:inline-block;background:var(--success);font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;letter-spacing:.5px}
+        .main{max-width:640px;margin:0 auto;padding:12px}
+        .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+        .card-t{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+        .card-t .ic{font-size:18px}
+        .tabs{display:flex;background:var(--card);border-radius:var(--r);padding:3px;margin-bottom:12px;box-shadow:var(--sh);gap:3px}
+        .tab{flex:1;padding:9px 4px;border:0;background:0;border-radius:10px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s}
+        .tab .ti{font-size:17px}.tab.on{background:var(--primary);color:#fff}
+        .panel{display:none}.panel.on{display:block}
+        .drop{border:2px dashed var(--border);border-radius:12px;padding:28px 12px;text-align:center;cursor:pointer;background:#fafafa;transition:.2s}
+        .drop:active,.drop.over{border-color:var(--primary);background:#fff5f5}
+        .drop .bi{font-size:44px;margin-bottom:8px}.drop p{font-size:13px;color:var(--muted)}.drop .sm{font-size:11px;color:#aaa;margin-top:3px}.drop input{display:none}
+        .prev{display:none;text-align:center;position:relative}.prev.on{display:block}
+        .prev img{max-width:100%;max-height:260px;object-fit:contain;border-radius:10px}
+        .prev-x{position:absolute;top:6px;right:6px;width:30px;height:30px;background:rgba(0,0,0,.5);color:#fff;border:0;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .cres{display:none;background:#f8fafc;border-radius:10px;padding:12px;margin-top:10px}.cres.on{display:block}
+        .cbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+        .ai-label{display:inline-block;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+        .ai-label.metal{background:#fff8e1;color:#f57f17}
+        .ai-label.type{background:#e3f2fd;color:#1565c0}
+        .mguess{font-size:12px;font-weight:600;color:var(--primary);margin-top:6px}
+        .btn{padding:13px 18px;border:0;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;transition:.12s;display:flex;align-items:center;justify-content:center;gap:7px;width:100%}
+        .btn:active{transform:scale(.98)}.btn:disabled{opacity:.35;cursor:not-allowed}
+        .btn-p{background:var(--primary);color:#fff}.btn-g{background:#4285f4;color:#fff}
+        .btn-a{background:var(--accent);color:#fff}.btn-o{background:#fff;border:1.5px solid var(--border);color:var(--text)}
+        .btn-s{background:var(--success);color:#fff}.btn-sm{padding:9px 14px;font-size:12px;width:auto}
+        .acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+        .btn-huge{padding:16px 20px;font-size:16px;border-radius:14px}
+        .irow{display:flex;gap:6px}
+        .tinp{flex:1;padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;outline:0;transition:.2s;-webkit-appearance:none}
+        .tinp:focus{border-color:var(--primary)}
+        .qtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+        .qt{padding:5px 11px;border-radius:18px;font-size:11px;font-weight:500;cursor:pointer;border:0;color:#fff;transition:.12s}
+        .qt:active{transform:scale(.95)}
+        .msg{padding:10px 14px;border-radius:9px;margin-bottom:10px;font-size:12px;display:none;line-height:1.4}
+        .msg.on{display:block}.msg-e{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+        .msg-s{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+        .msg-i{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+        .pgrid{display:flex;flex-direction:column;gap:10px}
+        .pcard{background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--border);position:relative}
+        .pcard-img{height:180px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+        .pcard-img img{max-width:100%;max-height:100%;object-fit:contain}
+        .pcard-img .noimg{color:var(--muted);font-size:12px}
+        .pcard-body{padding:12px}
+        .psku{display:inline-block;background:var(--primary);color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.3px;margin-bottom:6px}
+        .pname{font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .pprice{font-size:18px;font-weight:700;color:var(--primary);margin-bottom:4px}
+        .pprice .orig{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:6px;font-weight:400}
+        .pspecs{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+        .pspec{background:#f0f0f0;padding:2px 7px;border-radius:4px;font-size:10px;color:var(--muted)}
+        .plink{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-decoration:none;font-size:12px;font-weight:500}
+        .plink:hover{text-decoration:underline}
+        .sim-badge{position:absolute;top:8px;right:8px;background:var(--success);color:#fff;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;z-index:1}
+        .sim-badge.direct{background:#7c3aed;font-size:12px;padding:4px 10px;animation:pulse 1.5s ease-in-out 2}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+        .sim-badge.low{background:var(--gold)}.sim-badge.vlow{background:var(--muted)}
+        .rlinks{display:flex;flex-direction:column;gap:7px}
+        .rlink{display:flex;align-items:center;gap:10px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:11px;text-decoration:none;color:var(--text);transition:.12s}
+        .rlink:active{background:#f0f4f8}.rlink .ri{font-size:22px;flex-shrink:0}.rlink .rm{font-size:13px;font-weight:600}
+        .rlink .rs{font-size:10px;color:var(--muted);margin-top:1px}.rlink .ra{margin-left:auto;color:var(--muted);font-size:16px}
+        .ld{display:none;text-align:center;padding:20px}.ld.on{display:block}
+        .sp{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+        @keyframes sp{to{transform:rotate(360deg)}}.ld p{font-size:12px;color:var(--muted)}
+        .info{background:#eff6ff;border-radius:9px;padding:11px;margin-top:10px;font-size:11px;color:var(--accent);line-height:1.4}.info b{font-size:12px}
+        .warn{background:#fff8e1;border-radius:9px;padding:11px;margin-top:10px;font-size:11px;color:#f57f17;line-height:1.4}.warn b{font-size:12px}
+        .clbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 5px}.clbl:first-child{margin-top:0}
+        .cg{display:flex;flex-wrap:wrap;gap:5px}
+        .ch{padding:6px 12px;border:1.5px solid var(--border);border-radius:18px;font-size:12px;cursor:pointer;background:#fff;user-select:none;-webkit-user-select:none;transition:.12s}
+        .ch:active{transform:scale(.95)}.ch.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+        .ch.gld.sel{background:var(--gold);border-color:var(--gold)}.ch.slv.sel{background:var(--muted);border-color:var(--muted);color:#fff}
+        .sep{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+        .sep::before,.sep::after{content:'';flex:1;border-top:1px solid var(--border)}
+        .prog{background:#e5e7eb;border-radius:6px;height:6px;margin:10px 0;overflow:hidden}.prog-bar{height:100%;background:var(--primary);border-radius:6px;transition:width .3s}
+        .hi{padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.hi:last-child{border-bottom:0}
+        .ht{font-size:10px;color:var(--muted);margin-top:1px}.he{text-align:center;padding:28px;color:var(--muted);font-size:13px}
+        .key-input{position:relative}.key-input input{padding-right:40px}
+        .key-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted)}
+        .key-status{font-size:11px;margin-top:6px;font-weight:600}
+        .key-status.ok{color:var(--success)}.key-status.no{color:var(--muted)}
+        .setup-steps{font-size:12px;line-height:1.6;color:var(--text)}.setup-steps ol{padding-left:20px;margin:8px 0}
+        .setup-steps a{color:var(--accent)}
+        .collapse-btn{background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:4px}
+        .collapse-content{display:none;overflow:hidden}.collapse-content.open{display:block}
+        #cc{display:none}
+        @media(min-width:768px){.main{padding:20px}.pgrid{display:grid;grid-template-columns:1fr 1fr}}
+        @media(max-width:380px){.tab{font-size:9px;padding:7px 2px}.tab .ti{font-size:15px}.ch{padding:5px 9px;font-size:11px}}
+    </style>
+</head>
+<body>
+<header class="hdr">
+    <h1>&#128270; ShopLC Visual Matcher</h1>
+    <p class="sub">Upload photo &#8594; Visual + AI matching on shoplc.de</p>
+</header>
+<div class="main">
+    <div class="msg msg-e" id="me"></div>
+    <div class="msg msg-s" id="ms"></div>
+    <div class="msg msg-i" id="mi"></div>
+
+    <!-- API KEY SETUP -->
+    <div class="card" id="setup-card">
+        <div class="card-t"><span class="ic">&#9881;</span> Google Vision API Key <span class="key-status no" id="key-st">Not configured</span></div>
+        <div class="key-input">
+            <input class="tinp" id="api-key" type="password" placeholder="Paste your API key here..." value=""/>
+            <button class="key-toggle" onclick="toggleKeyVis()" id="key-eye">&#128065;</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-s btn-sm" onclick="saveKey()">Save Key</button>
+            <button class="btn btn-o btn-sm" onclick="clearKey()">Clear</button>
+        </div>
+        <button class="collapse-btn" onclick="toggleSetup()" id="setup-toggle">&#9660; How to get an API key</button>
+        <div class="collapse-content" id="setup-steps">
+            <div class="setup-steps">
+                <ol>
+                    <li>Go to <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
+                    <li>Create a new project (or select existing)</li>
+                    <li>Enable <a href="https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com" target="_blank">Generative Language API</a> (for Gemini AI)</li>
+                    <li>Also enable <a href="https://console.cloud.google.com/apis/library/vision.googleapis.com" target="_blank">Cloud Vision API</a> (fallback)</li>
+                    <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Credentials</a> &#8594; Create Credentials &#8594; API Key</li>
+                    <li>Copy the API key and paste it above</li>
+                </ol>
+                <p style="color:var(--muted);font-size:11px;margin-top:4px">Gemini AI provides expert jewelry identification. The same API key works for both APIs.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs" id="tb">
+        <button class="tab on" data-t="vis"><span class="ti">&#128247;</span>Visual</button>
+        <button class="tab" data-t="sku"><span class="ti">&#128196;</span>SKU</button>
+        <button class="tab" data-t="txt"><span class="ti">&#128269;</span>Search</button>
+        <button class="tab" data-t="his"><span class="ti">&#128337;</span>History</button>
+    </div>
+
+    <!-- VISUAL TAB -->
+    <div class="panel on" id="p-vis">
+        <div class="card">
+            <div class="card-t"><span class="ic">&#9312;</span> Take or Upload Photo</div>
+            <div class="drop" id="dz" onclick="document.getElementById('fi').click()">
+                <div class="bi">&#128247;</div>
+                <p><b>Tap to take photo or browse</b></p>
+                <p class="sm">JPG, PNG, WebP supported</p>
+                <input type="file" id="fi" accept="image/*" capture="environment"/>
+            </div>
+            <div class="prev" id="pv">
+                <button class="prev-x" onclick="clrImg()">&#10005;</button>
+                <img id="pi" src="" alt="Preview"/>
+                <div class="cres" id="cr">
+                    <div class="cbar" id="cb"></div>
+                    <div class="mguess" id="mg"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-t"><span class="ic">&#9313;</span> Find Matching Products</div>
+            <div class="acts">
+                <button class="btn btn-p btn-huge" id="vbtn" onclick="doVisualMatch()" disabled>&#128270; Find Visually Similar Products</button>
+            </div>
+            <div id="ai-info" class="warn" style="margin-top:12px">
+                <b>&#9888; API key required.</b> Add your Google Cloud Vision API key above to enable visual product matching.
+            </div>
+            <div class="sep">optional: refine with tags</div>
+            <div class="clbl">Product Type</div>
+            <div class="cg" id="tc">
+                <span class="ch" data-v="Ring">&#128141; Ring</span>
+                <span class="ch" data-v="Halskette">&#128255; Halskette</span>
+                <span class="ch" data-v="Armband">&#9201; Armband</span>
+                <span class="ch" data-v="Ohrringe">&#10024; Ohrringe</span>
+                <span class="ch" data-v="Anh&#228;nger">&#128142; Anhanger</span>
+                <span class="ch" data-v="Uhr">&#8986; Uhr</span>
+                <span class="ch" data-v="Brosche">&#127800; Brosche</span>
+                <span class="ch" data-v="Set">&#127873; Set</span>
+            </div>
+            <div class="clbl">Metal / Gemstone</div>
+            <div class="cg" id="mc">
+                <span class="ch gld" data-v="Gold">Gold</span>
+                <span class="ch slv" data-v="Silber">Silber</span>
+                <span class="ch" data-v="Ros&#233;gold">Rosegold</span>
+                <span class="ch" data-v="Diamant">Diamant</span>
+                <span class="ch" data-v="Tansanit">Tansanit</span>
+                <span class="ch" data-v="Saphir">Saphir</span>
+                <span class="ch" data-v="Rubin">Rubin</span>
+                <span class="ch" data-v="Opal">Opal</span>
+            </div>
+        </div>
+        <div class="ld" id="vld"><div class="sp"></div><p id="vls">Searching...</p><div class="prog" id="vprog" style="display:none"><div class="prog-bar" id="vpbar"></div></div></div>
+        <div id="vres" style="display:none">
+            <div class="card">
+                <div class="card-t"><span class="ic">&#127919;</span> Best Matches <span id="rcnt" style="font-size:11px;background:var(--success);color:#fff;padding:2px 8px;border-radius:10px;margin-left:auto"></span></div>
+                <div id="ai-labels-box" style="display:none;margin-bottom:12px">
+                    <div class="clbl">Google Vision detected</div>
+                    <div class="cbar" id="ai-labels"></div>
+                </div>
+                <div class="pgrid" id="pg"></div>
+                <div class="rlinks" id="rl" style="margin-top:12px"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKU TAB -->
+    <div class="panel" id="p-sku">
+        <div class="card">
+            <div class="card-t"><span class="ic">&#128196;</span> SKU / Item Code Lookup</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Enter the item code from the tag (usually 7 digits).</p>
+            <div class="irow"><input class="tinp" id="si" placeholder="e.g. 8253094" inputmode="numeric"/><button class="btn btn-p btn-sm" onclick="doSku()">Find</button></div>
+            <div class="ld" id="sld"><div class="sp"></div><p>Looking up product...</p></div>
+            <div id="sres" style="margin-top:12px;display:none"></div>
+        </div>
+    </div>
+
+    <!-- TEXT SEARCH TAB -->
+    <div class="panel" id="p-txt">
+        <div class="card">
+            <div class="card-t"><span class="ic">&#128269;</span> Search by Description</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Type product name, gemstone, or brand.</p>
+            <div class="irow"><input class="tinp" id="ti" placeholder="z.B. Gold Tansanit Ring..."/><button class="btn btn-a btn-sm" onclick="doTxt()">Search</button></div>
+            <div class="clbl">Quick searches</div>
+            <div class="qtags">
+                <button class="qt" style="background:var(--primary)" onclick="qS('Ringe')">Ringe</button>
+                <button class="qt" style="background:var(--accent)" onclick="qS('Halsketten')">Halsketten</button>
+                <button class="qt" style="background:var(--success)" onclick="qS('Ohrringe')">Ohrringe</button>
+                <button class="qt" style="background:var(--gold)" onclick="qS('Armbander')">Armbander</button>
+                <button class="qt" style="background:var(--primary)" onclick="qS('Diamant')">Diamant</button>
+                <button class="qt" style="background:var(--accent)" onclick="qS('Gold Schmuck')">Gold</button>
+                <button class="qt" style="background:var(--success)" onclick="qS('Silber Schmuck')">Silber</button>
+                <button class="qt" style="background:var(--gold)" onclick="qS('Tansanit')">Tansanit</button>
+            </div>
+            <div class="ld" id="tld"><div class="sp"></div><p>Searching...</p></div>
+            <div id="tres" style="margin-top:12px;display:none"></div>
+        </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="panel" id="p-his">
+        <div class="card"><div class="card-t"><span class="ic">&#128337;</span> Search History</div><div id="hc"></div></div>
+    </div>
+</div>
+<canvas id="cc"></canvas>
+
+<script>
+// =========================================
+// CONFIG
+// =========================================
+const PROXY = url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`;
+const PROXY2 = url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+const VISION_URL = 'https://vision.googleapis.com/v1/images:annotate?key=';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=';
+const BASE = 'https://www.shoplc.de';
+const THUMB_SIZE = 64;
+const MAX_COMPARE = 15;
+
+// =========================================
+// STATE
+// =========================================
+let selFile=null, imgDU=null, imgB64=null, uploadedHist=null;
+let tags={type:'',extra:''};
+let hist=JSON.parse(localStorage.getItem('slc_h')||'[]');
+let apiKey=localStorage.getItem('slc_apikey')||'';
+
+// =========================================
+// API KEY MANAGEMENT
+// =========================================
+function initKey(){
+    const inp=document.getElementById('api-key');
+    inp.value=apiKey;
+    updateKeyStatus();
+}
+function saveKey(){
+    apiKey=document.getElementById('api-key').value.trim();
+    if(!apiKey){msg('e','Please enter an API key.');return}
+    localStorage.setItem('slc_apikey',apiKey);
+    updateKeyStatus();
+    msg('s','API key saved! You can now use Google Vision AI for visual matching.');
+}
+function clearKey(){
+    apiKey='';
+    document.getElementById('api-key').value='';
+    localStorage.removeItem('slc_apikey');
+    updateKeyStatus();
+    msg('i','API key cleared.');
+}
+function toggleKeyVis(){
+    const inp=document.getElementById('api-key');
+    const eye=document.getElementById('key-eye');
+    if(inp.type==='password'){inp.type='text';eye.innerHTML='&#128064;'}
+    else{inp.type='password';eye.innerHTML='&#128065;'}
+}
+function updateKeyStatus(){
+    const st=document.getElementById('key-st');
+    const info=document.getElementById('ai-info');
+    if(apiKey){
+        st.textContent='Key saved &#10003;';st.className='key-status ok';st.innerHTML='&#10003; Key saved';
+        info.className='info';info.innerHTML='<b>&#10003; Dual AI engine enabled.</b> Cloud Vision finds exact visual matches (like Google Lens), Gemini adds keyword search. Both APIs run in parallel for best results.';
+    }else{
+        st.className='key-status no';st.innerHTML='Not configured';
+        info.className='warn';info.innerHTML='<b>&#9888; API key required.</b> Add your Google Cloud Vision API key above to enable visual + keyword product matching.';
+    }
+}
+function toggleSetup(){
+    const el=document.getElementById('setup-steps');
+    const btn=document.getElementById('setup-toggle');
+    el.classList.toggle('open');
+    btn.innerHTML=el.classList.contains('open')?'&#9650; Hide setup instructions':'&#9660; How to get an API key';
+}
+initKey();
+
+// =========================================
+// TABS
+// =========================================
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    document.getElementById('p-'+b.dataset.t).classList.add('on');
+    if(b.dataset.t==='his')renderHist();
+}));
+
+// =========================================
+// FILE UPLOAD
+// =========================================
+const dz=document.getElementById('dz'),fi=document.getElementById('fi');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0])});
+fi.addEventListener('change',e=>{if(e.target.files.length)handleFile(e.target.files[0])});
+
+function handleFile(f){
+    if(!f.type.startsWith('image/')){msg('e','Please select an image.');return}
+    selFile=f;
+    const r=new FileReader();
+    r.onload=e=>{
+        imgDU=e.target.result;
+        // Extract base64 for Google Vision API
+        imgB64=imgDU.split(',')[1];
+        document.getElementById('pi').src=imgDU;
+        dz.style.display='none';
+        document.getElementById('pv').classList.add('on');
+        document.getElementById('vbtn').disabled=false;
+        analyzeUploadedImage(imgDU);
+    };
+    r.readAsDataURL(f);
+}
+function clrImg(){
+    selFile=null;imgDU=null;imgB64=null;uploadedHist=null;
+    document.getElementById('pi').src='';
+    document.getElementById('pv').classList.remove('on');
+    document.getElementById('cr').classList.remove('on');
+    dz.style.display='';
+    document.getElementById('vbtn').disabled=true;
+    fi.value='';
+    document.getElementById('vres').style.display='none';
+}
+
+// =========================================
+// IMAGE ANALYSIS (local fallback)
+// =========================================
+function getImageData(imgSrc, size){
+    return new Promise(resolve=>{
+        const img=new Image();
+        img.onload=()=>{
+            const c=document.getElementById('cc'),ctx=c.getContext('2d');
+            c.width=size;c.height=size;
+            ctx.drawImage(img,0,0,size,size);
+            resolve(ctx.getImageData(0,0,size,size));
+        };
+        img.onerror=()=>resolve(null);
+        img.src=imgSrc;
+    });
+}
+
+function colorHistogram(data,w,h){
+    const bins=4, total=bins*bins*bins;
+    const hist=new Float32Array(total);
+    let count=0;
+    for(let i=0;i<data.length;i+=4){
+        const r=data[i],g=data[i+1],b=data[i+2];
+        const bright=(r+g+b)/3;
+        if(bright>240||bright<15) continue;
+        const ri=Math.min(Math.floor(r/(256/bins)),bins-1);
+        const gi=Math.min(Math.floor(g/(256/bins)),bins-1);
+        const bi=Math.min(Math.floor(b/(256/bins)),bins-1);
+        hist[ri*bins*bins+gi*bins+bi]++;
+        count++;
+    }
+    if(count>0) for(let i=0;i<total;i++) hist[i]/=count;
+    return hist;
+}
+
+function cosineSimilarity(a,b){
+    let dot=0,na=0,nb=0;
+    for(let i=0;i<a.length;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}
+    return dot/(Math.sqrt(na)*Math.sqrt(nb)+1e-10);
+}
+
+function dominantColors(data,w,h){
+    const samples=[],step=Math.max(1,Math.floor(data.length/4/2000));
+    for(let i=0;i<data.length;i+=step*4){
+        const r=data[i],g=data[i+1],b=data[i+2],br=(r+g+b)/3;
+        if(br>30&&br<240)samples.push([r,g,b]);
+    }
+    if(!samples.length)return{colors:[],metal:'unknown'};
+    let centers=samples.slice(0,5).map(s=>[...s]);
+    for(let it=0;it<10;it++){
+        const cl=centers.map(()=>[]);
+        samples.forEach(s=>{let md=1e9,ci=0;centers.forEach((c,i)=>{const d=(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2;if(d<md){md=d;ci=i}});cl[ci].push(s)});
+        centers=cl.map((g,i)=>{if(!g.length)return centers[i];const a=[0,0,0];g.forEach(c=>{a[0]+=c[0];a[1]+=c[1];a[2]+=c[2]});return[Math.round(a[0]/g.length),Math.round(a[1]/g.length),Math.round(a[2]/g.length)]});
+    }
+    let gs=0,ss=0,rs=0;
+    centers.forEach(([r,g,b])=>{
+        if(r>150&&g>100&&b<100&&r>g)gs+=3;if(r>180&&g>140&&g<200&&b<80)gs+=2;
+        if(Math.abs(r-g)<20&&Math.abs(g-b)<20&&r>100)ss+=2;if(r>160&&g>160&&b>160)ss+=2;
+        if(r>180&&g>120&&g<170&&b>100&&b<160&&r>g)rs+=3;
+    });
+    const mx=Math.max(gs,ss,rs);
+    let metal='Schmuck';
+    if(mx>=3) metal=gs===mx?'Gold':ss===mx?'Silber':'Ros\u00e9gold';
+    return{colors:centers,metal};
+}
+
+function analyzeUploadedImage(du){
+    const img=new Image();
+    img.onload=()=>{
+        const c=document.getElementById('cc'),ctx=c.getContext('2d');
+        const sz=Math.min(img.width,img.height,400);
+        c.width=sz;c.height=sz;
+        const sx=(img.width-sz)/2,sy=(img.height-sz)/2;
+        ctx.drawImage(img,sx,sy,sz,sz,0,0,sz,sz);
+        const idata=ctx.getImageData(0,0,sz,sz);
+        uploadedHist=colorHistogram(idata.data,sz,sz);
+        const dc=dominantColors(idata.data,sz,sz);
+        const bar=document.getElementById('cb');bar.innerHTML='';
+        dc.colors.forEach(cl=>{const e=document.createElement('div');e.className='ai-label metal';e.style.background=`rgb(${cl[0]},${cl[1]},${cl[2]})`;e.style.color=((cl[0]+cl[1]+cl[2])/3>128)?'#000':'#fff';e.style.width='26px';e.style.height='26px';e.style.borderRadius='5px';e.style.padding='0';bar.appendChild(e)});
+        document.getElementById('cr').classList.add('on');
+        document.getElementById('mg').textContent=apiKey?`Colors detected \u2022 AI will analyze when you search`:`Detected: likely ${dc.metal}`;
+        if(dc.metal!=='Schmuck'&&!apiKey){
+            document.querySelectorAll('#mc .ch').forEach(ch=>{
+                if(ch.dataset.v===dc.metal){ch.classList.add('sel');tags.extra=dc.metal}
+            });
+        }
+    };
+    img.src=du;
+}
+
+// =========================================
+// CHIPS
+// =========================================
+function setupC(id,key){
+    document.getElementById(id).querySelectorAll('.ch').forEach(ch=>ch.addEventListener('click',()=>{
+        const wasOn=ch.classList.contains('sel');
+        if(key==='type') document.getElementById(id).querySelectorAll('.ch').forEach(c=>c.classList.remove('sel'));
+        ch.classList.toggle('sel',!wasOn);
+        if(key==='type') tags.type=wasOn?'':ch.dataset.v;
+        if(key==='extra'){
+            const selected=[];
+            document.getElementById(id).querySelectorAll('.ch.sel').forEach(c=>{ if(c.dataset.v) selected.push(c.dataset.v) });
+            tags.extra=selected.join(' ');
+        }
+    }));
+}
+setupC('tc','type');setupC('mc','extra');
+
+// =========================================
+// GEMINI AI (Primary - expert jewelry identification)
+// =========================================
+async function callGemini(base64Image, mimeType){
+    if(!apiKey) return null;
+    const body={
+        contents:[{
+            parts:[
+                {text:`You are a jewelry identification expert for a German jewelry retailer (shoplc.de).
+
+TASK: Identify ONLY the jewelry piece in this image.
+
+CRITICAL: COMPLETELY IGNORE everything that is NOT jewelry:
+- IGNORE hands, fingers, wrists, skin
+- IGNORE keyboards, tables, desks, surfaces, backgrounds
+- IGNORE boxes, packaging, displays, stands
+- IGNORE text, labels, watermarks
+Focus EXCLUSIVELY on the ring/necklace/bracelet/earring/pendant/brooch/watch.
+
+Describe the jewelry's VISUAL APPEARANCE in detail:
+- SHAPE of the setting (round, oval, marquise, pear, square, heart, flower, shell, nautilus, fan, starburst, dome, cushion, teardrop)
+- DESIGN (filigree, openwork, lattice, channel-set, pave, bezel, prong, wire-wrapped, inlay, enamel, carved, etched, Bali-style, tribal)
+- STONE appearance (cabochon, faceted, raw, carved, smooth, translucent, opaque)
+- OVERALL LOOK (cocktail, statement, delicate, chunky, vintage, art deco, bohemian, minimalist, floral, geometric)
+- NUMBER and ARRANGEMENT of stones
+- COLORS you see
+
+Respond ONLY with valid JSON (no markdown, no code blocks):
+{"type_de":"Ring/Halskette/Armband/Ohrringe/Anhänger/Brosche/Uhr/Set",
+"metal_de":"Silber/Gold/Roségold/Weißgold/Platin/Sterling Silber",
+"gemstones_de":["German gemstone names"],
+"shape":"the shape of the main design element",
+"design":"the design technique or pattern",
+"stone_cut":"cabochon/facettiert/roh/geschnitzt/glatt",
+"visual_description":"German description of the piece focusing on its unique visual characteristics - what makes THIS piece look different from other rings/necklaces",
+"search_queries":["q1","q2","q3","q4","q5"],
+"labels":["label1","label2","label3","label4","label5"]}
+
+RULES FOR search_queries - 5 German queries, each DIFFERENT:
+1. MOST SPECIFIC: Include the exact distinctive feature (e.g. "Royal Bali Muschel Ring Silber", "Nautilus Harz Ring")
+2. GEMSTONE + DESIGN: (e.g. "Abalone Inlay Ring", "Amethyst Cabochon Ring")
+3. VISUAL DESCRIPTION: Colors + shape (e.g. "Lila Muschel Form Ring Silber")
+4. BRAND/STYLE + TYPE: (e.g. "Bali Ring Sterling Silber handarbeit")
+5. BROADEST: 2-3 words only (e.g. "Muschel Ring", "Lila Edelstein Ring")
+
+The labels must be 5 tags ONLY about the jewelry (NO background objects like keyboard/table/hand):
+Example for a purple shell-inlay silver ring: ["Muschel","Perlmutt","Silber","Lila","Inlay"]`},
+                {inline_data:{mime_type:mimeType||'image/jpeg',data:base64Image}}
+            ]
+        }],
+        generationConfig:{temperature:0.2,maxOutputTokens:1200}
+    };
+    const resp=await fetch(GEMINI_URL+apiKey,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+    });
+    if(!resp.ok){
+        const err=await resp.json().catch(()=>({}));
+        const errMsg=err?.error?.message||`HTTP ${resp.status}`;
+        throw new Error('Gemini API: '+errMsg);
+    }
+    const data=await resp.json();
+    const text=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!text) throw new Error('Gemini returned empty response');
+    // Parse JSON from response (handle markdown code blocks)
+    const cleaned=text.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+    const jsonMatch=cleaned.match(/\{[\s\S]*\}/);
+    if(!jsonMatch) throw new Error('Could not parse Gemini response: '+text.substring(0,200));
+    return JSON.parse(jsonMatch[0]);
+}
+
+// =========================================
+// GOOGLE CLOUD VISION API (Fallback)
+// =========================================
+async function callGoogleVision(base64Image){
+    if(!apiKey) return null;
+    const body={
+        requests:[{
+            image:{content: base64Image},
+            features:[
+                {type:'WEB_DETECTION', maxResults:50},
+                {type:'LABEL_DETECTION', maxResults:15}
+            ],
+            imageContext:{
+                webDetectionParams:{
+                    includeGeoResults:false
+                }
+            }
+        }]
+    };
+    const resp=await fetch(VISION_URL+apiKey,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+    });
+    if(!resp.ok){
+        const err=await resp.json().catch(()=>({}));
+        throw new Error('Vision API: '+(err?.error?.message||`HTTP ${resp.status}`));
+    }
+    const data=await resp.json();
+    if(data.responses&&data.responses[0]&&data.responses[0].error){
+        throw new Error('Vision API: '+data.responses[0].error.message);
+    }
+    return data.responses[0];
+}
+
+function visionToQueries(visionResult){
+    const queries=[];
+    const webDet=visionResult.webDetection;
+    const labels=visionResult.labelAnnotations;
+    // Best guess labels
+    if(webDet&&webDet.bestGuessLabels){
+        webDet.bestGuessLabels.forEach(l=>{if(l.label)queries.push(l.label)});
+    }
+    // High-confidence web entities
+    if(webDet&&webDet.webEntities){
+        const generic=new Set(['jewelry','jewellery','fashion accessory','gemstone','precious metal','body jewelry','fashion','accessory','stone','crystal','metal','ring']);
+        const specific=[];
+        webDet.webEntities.forEach(e=>{
+            if(e.description&&e.score>0.6&&!generic.has(e.description.toLowerCase())&&e.description.length>2){
+                specific.push(e.description);
+            }
+        });
+        if(specific.length>=2)queries.push(specific.slice(0,3).join(' '));
+        else if(specific.length===1)queries.push(specific[0]);
+    }
+    // Add user tags
+    const {type,extra}=tags;
+    if(type||extra) queries.push([extra,type].filter(Boolean).join(' '));
+    return[...new Set(queries)].filter(q=>q.length>2).slice(0,2);
+}
+
+function visionToLabels(visionResult){
+    const labels=[];
+    const webDet=visionResult.webDetection;
+    if(webDet&&webDet.bestGuessLabels) webDet.bestGuessLabels.forEach(l=>{if(l.label)labels.push(l.label)});
+    if(webDet&&webDet.webEntities) webDet.webEntities.filter(e=>e.description&&e.score>0.6).slice(0,5).forEach(e=>labels.push(e.description));
+    return labels;
+}
+
+// Extract SKU from ShopLC URL
+function extractSKUFromURL(url){
+    const m=url.match(/\/(\d{5,9})\.html/);
+    return m?m[1]:null;
+}
+
+// =========================================
+// FETCH VIA PROXY
+// =========================================
+async function fetchPage(url){
+    try{
+        const ctrl=new AbortController();
+        const timer=setTimeout(()=>ctrl.abort(),25000);
+        const r=await fetch(PROXY(url),{signal:ctrl.signal});
+        clearTimeout(timer);
+        if(r.ok){const t=await r.text();if(t.length>500)return t}
+    }catch(e){console.warn('Proxy1 fail:',e.message)}
+    try{
+        const ctrl=new AbortController();
+        const timer=setTimeout(()=>ctrl.abort(),20000);
+        const r=await fetch(PROXY2(url),{signal:ctrl.signal});
+        clearTimeout(timer);
+        if(r.ok){const j=await r.json();if(j.contents&&j.contents.length>500)return j.contents}
+    }catch(e){console.warn('Proxy2 fail:',e.message)}
+    return null;
+}
+
+async function fetchImageAsDataURL(imageUrl, size){
+    const sz=size||THUMB_SIZE;
+    let thumbUrl=imageUrl;
+    if(thumbUrl.includes('?'))thumbUrl=thumbUrl.split('?')[0]+`?sw=${sz}&sh=${sz}`;
+    else thumbUrl+=`?sw=${sz}&sh=${sz}`;
+    try{
+        const ctrl=new AbortController();
+        const timer=setTimeout(()=>ctrl.abort(),12000);
+        const r=await fetch(PROXY(thumbUrl),{signal:ctrl.signal});
+        clearTimeout(timer);
+        if(!r.ok)return null;
+        const blob=await r.blob();
+        if(blob.size<200)return null;
+        return new Promise(resolve=>{
+            const reader=new FileReader();
+            reader.onload=()=>resolve(reader.result);
+            reader.onerror=()=>resolve(null);
+            reader.readAsDataURL(blob);
+        });
+    }catch(e){return null}
+}
+
+// =========================================
+// GEMINI VISUAL RE-RANKING
+// Sends uploaded photo + product images to Gemini for visual similarity comparison
+// This is the key feature: Gemini can "see" both images and judge if they match
+// =========================================
+async function geminiVisualRerank(uploadedBase64, uploadedMime, products, statusEl){
+    if(!apiKey||!products.length) return products;
+
+    statusEl.textContent='Fetching product images for AI comparison...';
+
+    // Fetch product images at higher resolution for Gemini comparison
+    const COMPARE_SIZE=250;
+    const imgData=[];
+    const fetchBatch=products.filter(p=>p.image).slice(0,10);
+
+    const fetches=await Promise.allSettled(
+        fetchBatch.map(async(p)=>{
+            const dataUrl=await fetchImageAsDataURL(p.image,COMPARE_SIZE);
+            if(!dataUrl) return null;
+            const parts=dataUrl.split(',');
+            const mime=parts[0].match(/:(.*?);/)?.[1]||'image/jpeg';
+            return{sku:p.sku,base64:parts[1],mime};
+        })
+    );
+    fetches.forEach(r=>{
+        if(r.status==='fulfilled'&&r.value) imgData.push(r.value);
+    });
+
+    if(!imgData.length) return products;
+
+    statusEl.textContent=`AI comparing ${imgData.length} product images against your photo...`;
+
+    // Build multi-image Gemini request
+    const reqParts=[
+        {text:`You are a jewelry visual matching expert. I will show you a TARGET jewelry item photo, followed by ${imgData.length} CANDIDATE product images from a shopping website.
+
+Your task: Rate how VISUALLY SIMILAR each candidate product is to the TARGET on a scale of 0-100.
+
+IMPORTANT CRITERIA (in order of importance):
+1. OVERALL SHAPE and SILHOUETTE - Does the piece have the same form? (most important)
+2. DESIGN PATTERN - Same style of setting, metalwork, decorative pattern?
+3. STONE/GEM appearance - Similar type, color, cut, and arrangement of stones?
+4. METAL COLOR - Same metal tone (gold/silver/rose)?
+5. SIZE and PROPORTIONS - Similar scale and dimensions?
+
+A score of 90-100 means it looks like the SAME product or nearly identical.
+A score of 60-89 means similar style/design but noticeable differences.
+A score of 30-59 means same category but different design.
+A score of 0-29 means very different items.
+
+IGNORE backgrounds, hands, lighting differences. Focus ONLY on the jewelry piece itself.
+
+Respond ONLY with valid JSON (no markdown, no code blocks):
+{"scores":{${imgData.map(d=>'"'+d.sku+'":0').join(',')}}}
+
+Here is the TARGET jewelry item:`},
+        {inline_data:{mime_type:uploadedMime||'image/jpeg',data:uploadedBase64}}
+    ];
+
+    imgData.forEach((img,i)=>{
+        reqParts.push({text:`\nCANDIDATE ${i+1} (SKU: ${img.sku}):`});
+        reqParts.push({inline_data:{mime_type:img.mime,data:img.base64}});
+    });
+
+    reqParts.push({text:'\nNow rate each candidate. Respond with JSON only:'});
+
+    try{
+        const body={
+            contents:[{parts:reqParts}],
+            generationConfig:{temperature:0.1,maxOutputTokens:600}
+        };
+        const resp=await fetch(GEMINI_URL+apiKey,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(body)
+        });
+        if(!resp.ok){
+            console.warn('Gemini rerank HTTP error:',resp.status);
+            return products;
+        }
+        const data=await resp.json();
+        const text=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if(!text){console.warn('Gemini rerank empty response');return products}
+
+        console.log('Gemini rerank raw:',text);
+        const cleaned=text.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+        const jsonMatch=cleaned.match(/\{[\s\S]*\}/);
+        if(!jsonMatch){console.warn('Gemini rerank no JSON found');return products}
+
+        const result=JSON.parse(jsonMatch[0]);
+        const scores=result.scores||result;
+        console.log('Gemini visual scores:',scores);
+
+        // Apply Gemini visual similarity scores
+        products.forEach(p=>{
+            const gemScore=scores[p.sku];
+            if(gemScore!==undefined&&typeof gemScore==='number'){
+                // Gemini score (0-100) becomes the primary similarity
+                p.similarity=gemScore/100;
+                p.geminiScore=gemScore;
+            }
+        });
+
+        return products;
+    }catch(e){
+        console.warn('Gemini rerank failed:',e);
+        return products;
+    }
+}
+
+// =========================================
+// PARSE PRODUCTS
+// =========================================
+function parseProducts(html){
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const tiles=doc.querySelectorAll('.product[data-pid]');
+    const products=[];
+    tiles.forEach(t=>{
+        const pid=t.getAttribute('data-pid')||'';if(!pid)return;
+        const linkEl=t.querySelector('a[href*=".html"]');
+        const nameEl=t.querySelector('.pdp-link a, .tile-body a, .link');
+        const priceEl=t.querySelector('.tile__sales, .sales .value');
+        const origEl=t.querySelector('.tile__list, .strike-through .value');
+        const imgEl=t.querySelector('img.tile-image, img.lazyload, img.lazyloaded, img[data-src]');
+        let imgSrc='';
+        if(imgEl){imgSrc=imgEl.getAttribute('src')||imgEl.getAttribute('data-src')||'';if(imgSrc&&!imgSrc.startsWith('http')&&imgSrc.startsWith('/'))imgSrc=BASE+imgSrc;if(imgSrc.includes('wishlist')||imgSrc.includes('.svg'))imgSrc=''}
+        let href='';if(linkEl){href=linkEl.getAttribute('href')||'';if(href&&!href.startsWith('http'))href=BASE+href}
+        let price=priceEl?priceEl.textContent.trim().replace(/\s+/g,' '):'';
+        let origPrice=origEl?origEl.textContent.trim().replace(/\s+/g,' '):'';
+        const pm=price.match(/[\d.,]+\s*\u20ac/);if(pm)price=pm[0];
+        const om=origPrice.match(/[\d.,]+\s*\u20ac/);if(om)origPrice=om[0];
+        products.push({sku:pid,name:nameEl?nameEl.textContent.trim():'',price,origPrice,image:imgSrc,url:href});
+    });
+    return products;
+}
+
+// Parse a single product page for detailed info
+async function fetchProductPage(url){
+    const html=await fetchPage(url);
+    if(!html) return null;
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const name=doc.querySelector('.product-name, h1.pdp__name, h1')?.textContent?.trim()||'';
+    const priceEl=doc.querySelector('.sales .value, .tile__sales, .price-sales');
+    const price=priceEl?priceEl.textContent.trim():'';
+    const imgEl=doc.querySelector('.primary-image img, .pdp-image img, img.carousel-image');
+    const image=imgEl?(imgEl.getAttribute('src')||imgEl.getAttribute('data-src')||''):'';
+    const sku=extractSKUFromURL(url)||'';
+    return{sku,name,price,origPrice:'',image:image.startsWith('/')?BASE+image:image,url};
+}
+
+// =========================================
+// VISUAL MATCH - MAIN FEATURE
+// =========================================
+async function doVisualMatch(){
+    if(!imgDU){msg('e','Upload a photo first.');return}
+    hide();
+    const ld=document.getElementById('vld');ld.classList.add('on');
+    const status=document.getElementById('vls');
+    const progDiv=document.getElementById('vprog');
+    const progBar=document.getElementById('vpbar');
+    progDiv.style.display='none';
+
+    try{
+        if(apiKey){
+            // ====== AI-POWERED MATCHING (Google Cloud Vision) ======
+            await doAIMatch(status,progDiv,progBar);
+        }else{
+            // ====== FALLBACK: Color histogram matching ======
+            await doColorMatch(status,progDiv,progBar);
+        }
+    }catch(e){
+        ld.classList.remove('on');
+        progDiv.style.display='none';
+        console.error('Match error:',e);
+        msg('e','Search failed: '+e.message);
+    }
+}
+
+// =========================================
+// EXTRACT SHOPLC URLS FROM VISION WEB_DETECTION
+// =========================================
+function extractShopLCUrls(visionResult){
+    const urls=new Set();
+    const wd=visionResult?.webDetection;
+    if(!wd) return[];
+    // Check all image match types for shoplc.de URLs
+    const sources=[
+        ...(wd.fullMatchingImages||[]),
+        ...(wd.partialMatchingImages||[]),
+        ...(wd.pagesWithMatchingImages||[]),
+        ...(wd.visuallySimilarImages||[])
+    ];
+    sources.forEach(item=>{
+        const u=item.url||item.pageUrl||'';
+        if(u&&(u.includes('shoplc.de')||u.includes('shoplc.com'))){
+            // Normalize URL
+            const clean=u.split('?')[0].split('#')[0];
+            urls.add(clean);
+        }
+    });
+    // Also collect visually similar images from OTHER sites (useful for cross-reference)
+    const similarImages=[];
+    if(wd.visuallySimilarImages){
+        wd.visuallySimilarImages.forEach(item=>{
+            if(item.url&&!item.url.includes('shoplc'))
+                similarImages.push(item.url);
+        });
+    }
+    return{shopLCUrls:[...urls],similarImages};
+}
+
+// Fetch a ShopLC product page directly by URL and extract product info
+async function fetchDirectProduct(productUrl){
+    try{
+        const html=await fetchPage(productUrl);
+        if(!html) return null;
+        const doc=new DOMParser().parseFromString(html,'text/html');
+        // Try to get product name
+        const nameEl=doc.querySelector('h1.pdp__name, h1.product-name, h1, .product-name');
+        const name=nameEl?nameEl.textContent.trim():'';
+        // Price
+        const priceEl=doc.querySelector('.sales .value, .price-sales, .tile__sales, .pdp-price .sales');
+        let price=priceEl?priceEl.textContent.trim():'';
+        const pm=price.match(/[\d.,]+\s*\u20ac/);if(pm)price=pm[0];
+        // Original price
+        const origEl=doc.querySelector('.strike-through .value, .tile__list');
+        let origPrice=origEl?origEl.textContent.trim():'';
+        const om=origPrice.match(/[\d.,]+\s*\u20ac/);if(om)origPrice=om[0];
+        // Image
+        const imgEl=doc.querySelector('.primary-image img, .pdp-image img, img.carousel-image, .product-carousel img, img[itemprop="image"]');
+        let image=imgEl?(imgEl.getAttribute('src')||imgEl.getAttribute('data-src')||''):'';
+        if(image&&!image.startsWith('http')&&image.startsWith('/')) image=BASE+image;
+        // Also check og:image meta tag
+        if(!image){
+            const ogImg=doc.querySelector('meta[property="og:image"]');
+            if(ogImg) image=ogImg.getAttribute('content')||'';
+        }
+        // SKU from URL
+        const skuMatch=productUrl.match(/\/(\d{5,9})\.html/);
+        const sku=skuMatch?skuMatch[1]:'';
+        // Also try to find SKU on page
+        const pidEl=doc.querySelector('[data-pid]');
+        const pidSku=pidEl?pidEl.getAttribute('data-pid'):sku;
+        if(!name&&!image)return null;
+        return{sku:pidSku||sku,name,price,origPrice,image,url:productUrl,matchType:'direct',similarity:0.99};
+    }catch(e){
+        console.warn('Failed to fetch product page:',productUrl,e);
+        return null;
+    }
+}
+
+// Try to extract product info from search results that match a URL
+function findProductInSearch(products,targetUrl){
+    const skuMatch=targetUrl.match(/\/(\d{5,9})\.html/);
+    if(skuMatch){
+        const sku=skuMatch[1];
+        return products.find(p=>p.sku===sku);
+    }
+    return null;
+}
+
+// AI-Powered matching: Vision WEB_DETECTION (visual) + Gemini (keywords) in PARALLEL
+async function doAIMatch(status,progDiv,progBar){
+    const ld=document.getElementById('vld');
+    let queries=[];
+    let labels=[];
+    let aiEngine='none';
+    let directProducts=[];    // Products found via visual matching (like Google Lens)
+    let searchProducts=[];    // Products found via keyword search
+
+    // ==========================================
+    // Step 1: Call BOTH APIs in parallel
+    // - Cloud Vision WEB_DETECTION: finds direct visual matches (ShopLC URLs in Google's index)
+    // - Gemini: generates keyword descriptions for text search
+    // ==========================================
+    status.textContent='Analyzing image with AI (visual + keyword)...';
+
+    let geminiPromise=null, visionPromise=null;
+
+    // Launch both API calls simultaneously
+    geminiPromise=callGemini(imgB64, selFile?.type).catch(e=>{
+        console.warn('Gemini failed:',e.message);
+        return null;
+    });
+    visionPromise=callGoogleVision(imgB64).catch(e=>{
+        console.warn('Vision failed:',e.message);
+        return null;
+    });
+
+    const [gemResult, visionResult]=await Promise.all([geminiPromise,visionPromise]);
+
+    // ==========================================
+    // Step 2: Process Cloud Vision results for DIRECT ShopLC matches
+    // This is the key feature - finding the exact product via visual similarity
+    // ==========================================
+    let shopLCUrls=[];
+    let visionLabels=[];
+
+    if(visionResult){
+        const extracted=extractShopLCUrls(visionResult);
+        shopLCUrls=extracted.shopLCUrls||[];
+        visionLabels=visionToLabels(visionResult);
+        console.log('Vision WEB_DETECTION found ShopLC URLs:',shopLCUrls);
+        console.log('Vision similar images:',extracted.similarImages);
+
+        // Also get web entities for search queries as fallback
+        if(!gemResult){
+            aiEngine='vision';
+            queries=visionToQueries(visionResult);
+            labels=visionLabels;
+        }
+    }
+
+    // ==========================================
+    // Step 3: Process Gemini results for keyword search
+    // ==========================================
+    if(gemResult){
+        aiEngine='gemini';
+        queries=gemResult.search_queries||[];
+        labels=gemResult.labels||[];
+        // Add visual description as a query
+        if(gemResult.visual_description){
+            const vd=gemResult.visual_description;
+            if(vd.length>5&&vd.length<80) queries.push(vd);
+        }
+        // Add user-selected tags
+        const {type,extra}=tags;
+        if(type||extra){
+            const tagStr=[extra,type].filter(Boolean).join(' ');
+            if(queries.length) queries.unshift(queries[0]+' '+tagStr);
+            else queries.push(tagStr);
+        }
+        // Show detected labels (Gemini + Vision combined)
+        const displayLabels=[...labels];
+        if(gemResult.shape&&!labels.some(l=>l.toLowerCase()===gemResult.shape.toLowerCase())) displayLabels.push(gemResult.shape);
+        if(gemResult.design&&!labels.some(l=>l.toLowerCase()===gemResult.design.toLowerCase())) displayLabels.push(gemResult.design);
+        // Add key vision labels too
+        visionLabels.forEach(vl=>{if(vl&&!displayLabels.some(d=>d.toLowerCase()===vl.toLowerCase()))displayLabels.push(vl)});
+        showDetectedLabels(displayLabels);
+        console.log('Gemini result:',gemResult);
+        console.log('Gemini queries:',queries);
+    } else if(visionLabels.length){
+        showDetectedLabels(visionLabels);
+    }
+
+    // Check if both APIs failed
+    if(!gemResult&&!visionResult){
+        throw new Error('Both Gemini and Cloud Vision APIs failed. Please check your API key and that both APIs are enabled.');
+    }
+
+    progDiv.style.display='block';
+
+    // ==========================================
+    // Step 4: Fetch DIRECT matches from ShopLC URLs found by Vision API
+    // These are visually identical products (like Google Lens results!)
+    // ==========================================
+    if(shopLCUrls.length>0){
+        status.textContent=`Found ${shopLCUrls.length} visual match(es) on ShopLC! Fetching details...`;
+        console.log('Fetching direct ShopLC matches:',shopLCUrls);
+
+        const directFetches=await Promise.allSettled(
+            shopLCUrls.slice(0,6).map(url=>fetchDirectProduct(url))
+        );
+
+        const seenDirect=new Set();
+        directFetches.forEach(r=>{
+            if(r.status==='fulfilled'&&r.value){
+                const p=r.value;
+                if(!seenDirect.has(p.sku)){
+                    seenDirect.add(p.sku);
+                    p.matchType='direct';
+                    p.similarity=0.99;
+                    directProducts.push(p);
+                }
+            }
+        });
+        console.log('Direct products found:',directProducts.length);
+        progBar.style.width='30%';
+    }
+
+    // ==========================================
+    // Step 5: Also search ShopLC by SKUs extracted from direct URLs
+    // (in case direct page fetch failed but we have SKUs)
+    // ==========================================
+    const directSkus=shopLCUrls.map(u=>{const m=u.match(/\/(\d{5,9})\.html/);return m?m[1]:null}).filter(Boolean);
+    if(directSkus.length>0&&directProducts.length<directSkus.length){
+        status.textContent='Searching by product codes...';
+        for(const sku of directSkus){
+            if(directProducts.some(p=>p.sku===sku)) continue;
+            try{
+                const url=`${BASE}/search?q=${sku}&lang=de_DE`;
+                const html=await fetchPage(url);
+                if(html){
+                    const prods=parseProducts(html);
+                    const match=prods.find(p=>p.sku===sku);
+                    if(match){
+                        match.matchType='direct';
+                        match.similarity=0.98;
+                        directProducts.push(match);
+                    }
+                }
+            }catch(e){console.warn('SKU search failed:',sku)}
+        }
+        progBar.style.width='40%';
+    }
+
+    // ==========================================
+    // Step 6: Search ShopLC with AI-generated keyword queries
+    // This finds products in the right category (backup for visual matching)
+    // ==========================================
+    queries=[...new Set(queries)].filter(q=>q&&q.length>2).slice(0,5);
+    const seenAll=new Set(directProducts.map(p=>p.sku));
+
+    if(queries.length){
+        status.textContent=`Searching ShopLC: "${queries[0]}"...`;
+
+        for(let qi=0;qi<queries.length;qi++){
+            const q=queries[qi];
+            const url=`${BASE}/search?q=${encodeURIComponent(q)}&lang=de_DE`;
+            try{
+                const html=await fetchPage(url);
+                if(html){
+                    const prods=parseProducts(html);
+                    prods.forEach(p=>{
+                        if(!seenAll.has(p.sku)){
+                            seenAll.add(p.sku);
+                            p.similarity=scoreProduct(p,labels,queries);
+                            p.matchType='search';
+                            searchProducts.push(p);
+                        }
+                    });
+                }
+            }catch(e){console.warn('Search failed:',q,e)}
+            progBar.style.width=Math.round(40+((qi+1)/queries.length)*30)+'%';
+            status.textContent=qi<queries.length-1?`Searching: "${queries[qi+1]}"...`:'Ranking results...';
+        }
+    }
+
+    // Step 7: GEMINI VISUAL RE-RANKING (the key improvement!)
+    // Instead of weak color histograms, Gemini actually SEES both images and judges similarity
+    if(searchProducts.length>0&&apiKey){
+        status.textContent='AI is comparing product images to your photo...';
+        progBar.style.width='75%';
+        try{
+            searchProducts=await geminiVisualRerank(imgB64,selFile?.type,searchProducts,status);
+            console.log('After Gemini rerank:',searchProducts.map(p=>({sku:p.sku,name:p.name?.substring(0,30),score:p.geminiScore})));
+        }catch(e){
+            console.warn('Gemini visual rerank failed, keeping text scores:',e);
+        }
+        progBar.style.width='95%';
+    }
+
+    // Step 8: Combine and display results
+    // Direct matches ALWAYS go first (these are visual matches like Google Lens)
+    const MIN_SCORE=0.15;
+    searchProducts=searchProducts.filter(p=>(p.similarity||0)>=MIN_SCORE);
+    searchProducts.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
+
+    const allProducts=[...directProducts,...searchProducts];
+
+    ld.classList.remove('on');
+    progDiv.style.display='none';
+    showResults(allProducts,queries[0]||'visual match');
+    addHist({type:'visual-ai',query:queries[0]||'visual',count:allProducts.length,ts:new Date().toISOString(),labels,directCount:directProducts.length});
+
+    if(directProducts.length){
+        msg('s',`Found ${directProducts.length} DIRECT visual match(es)!${searchProducts.length?' Plus '+searchProducts.length+' similar products.':''}`);
+    }else if(searchProducts.length){
+        msg('s',`${aiEngine==='gemini'?'Gemini':'Vision'} AI found ${searchProducts.length} similar product(s). No direct visual matches found in Google's index.`);
+    }else{
+        msg('i','No matching products found on ShopLC for this item. Try different tags or a clearer photo.');
+    }
+}
+
+// Score a product based on how well its name matches AI-detected labels
+function scoreProduct(product,labels,queries){
+    if(!product.name)return 0;
+    const name=product.name.toLowerCase();
+    let score=0;
+    let matches=0;
+    // Generic words to skip
+    const skip=new Set(['schmuck','jewelry','jewellery','fashion','accessory','edelstein','stein','kristall','ring','halskette','armband','ohrringe']);
+
+    // Check each label against product name
+    labels.forEach(label=>{
+        if(!label)return;
+        const words=label.toLowerCase().split(/[\s,]+/).filter(w=>w.length>2&&!skip.has(w));
+        words.forEach(w=>{
+            if(name.includes(w)){score+=0.2;matches++}
+        });
+    });
+
+    // Check query words against product name (these are more specific)
+    queries.forEach(q=>{
+        const words=q.toLowerCase().split(/[\s,]+/).filter(w=>w.length>2&&!skip.has(w));
+        let qMatch=0;
+        words.forEach(w=>{if(name.includes(w))qMatch++});
+        // Reward products matching multiple query words
+        if(qMatch>=2) score+=0.3;
+        else if(qMatch>=1) score+=0.1;
+        matches+=qMatch;
+    });
+
+    // Multi-match bonus
+    if(matches>=4) score+=0.15;
+    else if(matches>=2) score+=0.05;
+
+    return matches===0?0:Math.min(score,0.95);
+}
+
+// Display detected AI labels
+function showDetectedLabels(labels){
+    const box=document.getElementById('ai-labels-box');
+    const container=document.getElementById('ai-labels');
+    if(!labels||!labels.length){box.style.display='none';return}
+    box.style.display='block';
+    container.innerHTML='';
+    const shown=new Set();
+    labels.forEach(text=>{
+        if(!text||shown.has(text.toLowerCase()))return;
+        shown.add(text.toLowerCase());
+        const label=document.createElement('span');
+        const isMetal=/(gold|silber|ros|platin|kupfer|wei.*gold|gelb|sterling)/i.test(text);
+        const isType=/(ring|kette|armband|ohrring|anh|brosche|uhr)/i.test(text);
+        const isShape=/(muschel|blume|blumen|herz|stern|f.cher|rund|oval|tropfen|marquise|kissen|dome|geometr|filigran|spider|spinn|gitter)/i.test(text);
+        label.className='ai-label'+(isMetal?' metal':isType?' type':isShape?' type':'');
+        label.textContent=text;
+        container.appendChild(label);
+    });
+}
+
+// Fallback color-based matching (no API key)
+async function doColorMatch(status,progDiv,progBar){
+    if(!uploadedHist){msg('e','Upload a photo first.');return}
+    const ld=document.getElementById('vld');
+
+    status.textContent='Analyzing image & building search queries...';
+    const queries=buildFallbackQueries();
+    if(!queries.length){ld.classList.remove('on');msg('e','Could not determine search terms. Please select at least a product type.');return}
+
+    status.textContent='Searching ShopLC catalog...';
+    let allProducts=[];
+    const seen=new Set();
+    for(const q of queries.slice(0,3)){
+        const url=`${BASE}/search?q=${encodeURIComponent(q)}&lang=de_DE`;
+        const html=await fetchPage(url);
+        if(html){
+            const prods=parseProducts(html);
+            prods.forEach(p=>{if(!seen.has(p.sku)){seen.add(p.sku);allProducts.push(p)}});
+        }
+    }
+    if(!allProducts.length){
+        ld.classList.remove('on');
+        showResults([],queries[0]);
+        msg('i','No products found. Try selecting different tags.');
+        return;
+    }
+
+    status.textContent=`Comparing ${Math.min(allProducts.length,MAX_COMPARE)} product images...`;
+    progDiv.style.display='block';
+    const toCompare=allProducts.slice(0,MAX_COMPARE);
+    let done=0;
+    const batchSize=5;
+    for(let i=0;i<toCompare.length;i+=batchSize){
+        const batch=toCompare.slice(i,i+batchSize);
+        const results=await Promise.allSettled(batch.map(async(p)=>{
+            if(!p.image)return{p,score:0};
+            const dataUrl=await fetchImageAsDataURL(p.image);
+            if(!dataUrl)return{p,score:0};
+            const idata=await getImageData(dataUrl,THUMB_SIZE);
+            if(!idata)return{p,score:0};
+            const hist=colorHistogram(idata.data,THUMB_SIZE,THUMB_SIZE);
+            const score=cosineSimilarity(uploadedHist,hist);
+            return{p,score};
+        }));
+        results.forEach(r=>{if(r.status==='fulfilled'&&r.value)r.value.p.similarity=r.value.score});
+        done+=batch.length;
+        progBar.style.width=Math.round(done/toCompare.length*100)+'%';
+        status.textContent=`Comparing images... ${done}/${toCompare.length}`;
+    }
+    allProducts.forEach(p=>{if(p.similarity===undefined)p.similarity=nameMatchScore(p.name)});
+    allProducts.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
+
+    ld.classList.remove('on');
+    progDiv.style.display='none';
+    showResults(allProducts,queries[0]);
+    addHist({type:'visual',query:queries[0],count:allProducts.length,ts:new Date().toISOString()});
+    msg('s',`Found ${allProducts.length} products (color matching).`);
+}
+
+function buildFallbackQueries(){
+    const {type,extra}=tags;
+    const parts=[extra,type].filter(Boolean);
+    if(!parts.length){
+        const mg=document.getElementById('mg').textContent;
+        if(mg.includes('Gold'))parts.push('Gold');
+        else if(mg.includes('Silber'))parts.push('Silber');
+        else if(mg.includes('Ros'))parts.push('Ros\u00e9gold');
+        if(!parts.length) parts.push('Schmuck');
+    }
+    const queries=[parts.join(' ')];
+    if(type&&extra)queries.push(extra+' '+type);
+    if(type)queries.push(type);
+    if(extra&&!type)queries.push(extra+' Schmuck');
+    return[...new Set(queries)];
+}
+
+function nameMatchScore(name){
+    if(!name)return 0;
+    const nl=name.toLowerCase();
+    let score=0;
+    const {type,extra}=tags;
+    if(type&&nl.includes(type.toLowerCase()))score+=0.1;
+    if(extra){extra.split(' ').forEach(e=>{if(e&&nl.includes(e.toLowerCase()))score+=0.05})}
+    return Math.min(score,0.3);
+}
+
+function showResults(products,query){
+    const resEl=document.getElementById('vres');resEl.style.display='block';
+    const directCount=products.filter(p=>p.matchType==='direct').length;
+    const searchCount=products.filter(p=>p.matchType!=='direct').length;
+    document.getElementById('rcnt').textContent=products.length?
+        (directCount?`${directCount} visual + ${searchCount} similar`:`${products.length} found`):'';
+    const pg=document.getElementById('pg');pg.innerHTML='';
+    if(!products.length){
+        pg.innerHTML='<p style="text-align:center;color:var(--muted);padding:20px;font-size:13px">No products found. Try different tags or add an API key.</p>';
+    } else {
+        // Show separator between direct and search results
+        let shownDirectHeader=false;
+        let shownSearchHeader=false;
+        products.slice(0,20).forEach(p=>{
+            // Add section headers
+            if(p.matchType==='direct'&&!shownDirectHeader&&directCount>0){
+                shownDirectHeader=true;
+                const hdr=document.createElement('div');
+                hdr.style.cssText='width:100%;padding:8px 12px;background:#f3e8ff;border-radius:10px;font-size:13px;font-weight:700;color:#7c3aed;margin-bottom:4px;text-align:center;grid-column:1/-1';
+                hdr.innerHTML='&#127919; Visual Matches (found via image recognition)';
+                pg.appendChild(hdr);
+            }
+            if(p.matchType!=='direct'&&!shownSearchHeader&&directCount>0){
+                shownSearchHeader=true;
+                const hdr=document.createElement('div');
+                hdr.style.cssText='width:100%;padding:8px 12px;background:#f0f4f8;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);margin-top:8px;margin-bottom:4px;text-align:center;grid-column:1/-1';
+                hdr.innerHTML='&#128269; Keyword Matches (found via text search)';
+                pg.appendChild(hdr);
+            }
+            const card=document.createElement('div');card.className='pcard';
+            const sim=Math.round((p.similarity||0)*100);
+            let simClass='';
+            let simText='';
+            if(p.matchType==='direct'){
+                simClass=' direct';simText='&#127919; VISUAL MATCH';
+                card.style.border='2px solid #7c3aed';
+            }else if(p.geminiScore!==undefined){
+                // Gemini visual score - much more meaningful
+                simClass=sim>=70?'':sim>=45?' low':' vlow';
+                simText=sim+'% visual';
+            }else{
+                simClass=sim>=50?'':sim>=30?' low':' vlow';
+                simText=sim+'% match';
+            }
+            card.innerHTML=`
+                ${sim>0||p.matchType==='direct'?`<span class="sim-badge${simClass}">${simText}</span>`:''}
+                <div class="pcard-img">${p.image?`<img src="${p.image}" alt="${p.name||''}" onerror="this.parentElement.innerHTML='<span class=noimg>No image</span>'">`:'<span class="noimg">No image</span>'}</div>
+                <div class="pcard-body">
+                    <span class="psku">SKU: ${p.sku||'N/A'}</span>
+                    <div class="pname">${p.name||'Unknown'}</div>
+                    <div class="pprice">${p.price||'Price N/A'}${p.origPrice?`<span class="orig">${p.origPrice}</span>`:''}</div>
+                    ${p.url?`<a href="${p.url}" target="_blank" class="plink">View on ShopLC &#8599;</a>`:''}
+                </div>`;
+            pg.appendChild(card);
+        });
+    }
+    const rl=document.getElementById('rl');rl.innerHTML='';
+    const url=`${BASE}/search?q=${encodeURIComponent(query)}&lang=de_DE`;
+    [{i:'&#127760;',t:'View all on ShopLC',d:'Open full results in browser',u:url}].forEach(l=>{
+        const a=document.createElement('a');a.className='rlink';a.href=l.u;a.target='_blank';
+        a.innerHTML=`<span class="ri">${l.i}</span><div><div class="rm">${l.t}</div><div class="rs">${l.d}</div></div><span class="ra">&#8250;</span>`;
+        rl.appendChild(a);
+    });
+    resEl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// =========================================
+// SKU LOOKUP
+// =========================================
+async function doSku(){
+    const raw=document.getElementById('si').value.trim();if(!raw){msg('e','Enter an item code.');return}
+    const sku=raw.replace(/\D/g,'');if(sku.length<5){msg('e','Code should be at least 5 digits.');return}
+    hide();
+    const ld=document.getElementById('sld');ld.classList.add('on');
+    try{
+        const url=`${BASE}/search?q=${sku}&lang=de_DE`;
+        const html=await fetchPage(url);
+        let products=[];if(html)products=parseProducts(html);
+        ld.classList.remove('on');
+        const res=document.getElementById('sres');res.style.display='block';
+        if(products.length){res.innerHTML='<div class="pgrid" id="spg"></div>';renderSimple(products.slice(0,6),document.getElementById('spg'))}
+        else{res.innerHTML=`<div class="rlinks"><a class="rlink" href="${url}" target="_blank"><span class="ri">&#127919;</span><div><div class="rm">Search SKU: ${sku}</div><div class="rs">Open on ShopLC</div></div><span class="ra">&#8250;</span></a></div>`}
+        addHist({type:'sku',sku,ts:new Date().toISOString()});
+        msg('s',products.length?`Found ${products.length} product(s) for SKU ${sku}`:'No products found via proxy. Link provided.');
+    }catch(e){ld.classList.remove('on');msg('e','Lookup failed: '+e.message)}
+}
+
+// =========================================
+// TEXT SEARCH
+// =========================================
+async function doTxt(){const q=document.getElementById('ti').value.trim();if(!q){msg('e','Enter a search term.');return}await searchAndShow(q,'tres','tld')}
+async function qS(q){document.getElementById('ti').value=q;await searchAndShow(q,'tres','tld')}
+async function searchAndShow(q,resId,ldId){
+    hide();
+    const ld=document.getElementById(ldId);ld.classList.add('on');
+    try{
+        const url=`${BASE}/search?q=${encodeURIComponent(q)}&lang=de_DE`;
+        const html=await fetchPage(url);
+        let products=[];if(html)products=parseProducts(html);
+        ld.classList.remove('on');
+        const res=document.getElementById(resId);res.style.display='block';
+        if(products.length){
+            res.innerHTML=`<div class="pgrid" id="${resId}g"></div><div class="rlinks" style="margin-top:10px"><a class="rlink" href="${url}" target="_blank"><span class="ri">&#128194;</span><div><div class="rm">View all on ShopLC</div><div class="rs">Open full results</div></div><span class="ra">&#8250;</span></a></div>`;
+            renderSimple(products.slice(0,12),document.getElementById(resId+'g'));
+        }else{
+            res.innerHTML=`<div class="rlinks"><a class="rlink" href="${url}" target="_blank"><span class="ri">&#128270;</span><div><div class="rm">Search "${q}" on ShopLC</div><div class="rs">Open in browser</div></div><span class="ra">&#8250;</span></a></div>`;
+        }
+        addHist({type:'text',query:q,ts:new Date().toISOString()});
+        msg('s',products.length?`${products.length} products found!`:'Results not available via proxy. Use the link to search directly.');
+    }catch(e){ld.classList.remove('on');msg('e','Search failed: '+e.message)}
+}
+
+function renderSimple(products,container){
+    container.innerHTML='';
+    products.forEach(p=>{
+        const card=document.createElement('div');card.className='pcard';
+        card.innerHTML=`
+            <div class="pcard-img">${p.image?`<img src="${p.image}" alt="${p.name||''}" onerror="this.parentElement.innerHTML='<span class=noimg>No image</span>'">`:'<span class="noimg">No image</span>'}</div>
+            <div class="pcard-body">
+                <span class="psku">SKU: ${p.sku||'N/A'}</span>
+                <div class="pname">${p.name||'Unknown'}</div>
+                <div class="pprice">${p.price||'Price N/A'}${p.origPrice?`<span class="orig">${p.origPrice}</span>`:''}</div>
+                ${p.url?`<a href="${p.url}" target="_blank" class="plink">View on ShopLC &#8599;</a>`:''}
+            </div>`;
+        container.appendChild(card);
+    });
+}
+
+// =========================================
+// HISTORY
+// =========================================
+function addHist(e){hist.unshift(e);if(hist.length>50)hist=hist.slice(0,50);localStorage.setItem('slc_h',JSON.stringify(hist))}
+function renderHist(){
+    const el=document.getElementById('hc');
+    if(!hist.length){el.innerHTML='<div class="he">No searches yet.</div>';return}
+    let h='';hist.forEach(e=>{const t=new Date(e.ts).toLocaleString();let d='';
+        if(e.type==='visual-ai')d=`&#129302; AI: "${e.query}" (${e.count||0} results)${e.labels?' \u2022 '+e.labels.join(', '):''}`;
+        else if(e.type==='visual')d=`&#128247; Visual: "${e.query}" (${e.count||0} results)`;
+        else if(e.type==='sku')d=`&#128196; SKU: ${e.sku}`;
+        else if(e.type==='text')d=`&#128269; "${e.query}"`;
+        else d='&#128270; Search';
+        h+=`<div class="hi"><div>${d}</div><div class="ht">${t}</div></div>`});
+    h+='<div style="text-align:center;margin-top:12px"><button class="btn btn-o btn-sm" onclick="clrHist()">Clear</button></div>';el.innerHTML=h;
+}
+function clrHist(){hist=[];localStorage.setItem('slc_h','[]');renderHist()}
+
+// =========================================
+// MESSAGES
+// =========================================
+function msg(t,x){hide();const el=document.getElementById(t==='e'?'me':t==='i'?'mi':'ms');el.innerHTML=x;el.classList.add('on');if(t!=='e')setTimeout(()=>el.classList.remove('on'),10000)}
+function hide(){document.querySelectorAll('.msg').forEach(m=>m.classList.remove('on'))}
+
+// =========================================
+// KEYBOARD
+// =========================================
+document.getElementById('si').addEventListener('keypress',e=>{if(e.key==='Enter')doSku()});
+document.getElementById('ti').addEventListener('keypress',e=>{if(e.key==='Enter')doTxt()});
+document.getElementById('api-key').addEventListener('keypress',e=>{if(e.key==='Enter')saveKey()});
+</script>
+</body>
+</html>
